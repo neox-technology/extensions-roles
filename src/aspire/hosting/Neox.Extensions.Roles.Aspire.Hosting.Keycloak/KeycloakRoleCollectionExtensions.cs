@@ -101,39 +101,23 @@ public static class KeycloakRoleCollectionExtensions {
 
         realmBuilder.EnsureRealmRoleScope();
 
-        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var roles = RoleCatalog.Under<TCollection>()
+            .Select(composition => catalog[composition.Name])
+            .ToList();
 
-        foreach (var composition in RoleCatalog.Under<TCollection>()) {
-            realmBuilder.WithRealmRole(composition.Name);
+        foreach (var role in roles) {
+            realmBuilder.WithRealmRole(role.Name);
+        }
 
-            foreach (var dependent in composition.DependentRoles) {
-                Attach(realmBuilder, composition.Name, dependent, catalog, visited);
+        foreach (var link in RealmRoleLinks.For(roles, catalog)) {
+            if (KeycloakBuiltInRoles.TryGetClientId(link.Child, out var clientId)) {
+                IncludeClientRole(realmBuilder, link.Composite, clientId, link.Child);
+                continue;
             }
-        }
-    }
 
-    private static void Attach(
-        IResourceBuilder<KeycloakRealmResource> realmBuilder,
-        string parentName,
-        string childName,
-        IReadOnlyDictionary<string, IRole> catalog,
-        HashSet<string> visited) {
-        if (!visited.Add($"{parentName}\0{childName}")) {
-            return;
-        }
-
-        if (KeycloakBuiltInRoles.TryGetClientId(childName, out var clientId)) {
-            IncludeClientRole(realmBuilder, parentName, clientId, childName);
-            return;
-        }
-
-        realmBuilder.WithRealmRole(childName);
-        realmBuilder.WithRealmRoleInheritance(childName, [parentName]);
-
-        if (catalog.TryGetValue(childName, out var child)) {
-            foreach (var grand in child.DependentRoles) {
-                Attach(realmBuilder, childName, grand, catalog, visited);
-            }
+            realmBuilder.WithRealmRole(link.Composite);
+            realmBuilder.WithRealmRole(link.Child);
+            realmBuilder.WithRealmRoleInheritance(link.Child, [link.Composite]);
         }
     }
 
