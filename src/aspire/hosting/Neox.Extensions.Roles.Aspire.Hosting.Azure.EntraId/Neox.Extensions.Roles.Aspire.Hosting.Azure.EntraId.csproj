@@ -12,6 +12,8 @@
     <PackageReference Include="Neox.Aspire.Hosting.Azure.EntraId" Version="1.1.0-daily.26559.9" />
     <!-- Transitive 2.5.302 trips NU1902 (GHSA-qhrr-8q5h-9q3h). -->
     <PackageReference Include="MessagePack" Version="2.5.307" />
+    <!-- Transitive Aspire.Hosting below 13.6.5 trips NU1903 (GHSA-f7vh-h5g3-7jrh, CVE-2026-120006). -->
+    <PackageReference Include="Aspire.Hosting" Version="13.6.5" />
   </ItemGroup>
 
   <ItemGroup>
