@@ -15,6 +15,7 @@
     <Project Path="src/shared/Neox.Extensions.Roles.Shared/Neox.Extensions.Roles.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Neox.Extensions.Roles.Aspire.Hosting.Keycloak.Tests/Neox.Extensions.Roles.Aspire.Hosting.Keycloak.Tests.csproj" />
     <Project Path="tests/Neox.Extensions.Roles.Shared.Tests/Neox.Extensions.Roles.Shared.Tests.csproj" />
   </Folder>
 </Solution>

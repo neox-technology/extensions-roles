@@ -1,6 +1,7 @@
 namespace Neox.Extensions.Roles.Shared;
 
 internal sealed class ImplicitRoleRegistry : IImplicitRoleRegistry {
+    private readonly List<string> _acceptedRoleNames = [];
     private readonly List<string> _roleNames = [];
     private readonly Type _self;
 
@@ -8,6 +9,11 @@ internal sealed class ImplicitRoleRegistry : IImplicitRoleRegistry {
         ArgumentNullException.ThrowIfNull(self);
         _self = self;
     }
+
+    /// <summary>
+    /// Roles passed to <see cref="Accept{TRole}"/>, without their dependents.
+    /// </summary>
+    public IReadOnlyList<string> AcceptedRoleNames => _acceptedRoleNames;
 
     public IReadOnlyList<string> RoleNames => _roleNames;
 
@@ -19,16 +25,17 @@ internal sealed class ImplicitRoleRegistry : IImplicitRoleRegistry {
 
         var role = RoleActivator.Create<TRole>();
 
-        Add(role.Name);
+        Add(_acceptedRoleNames, role.Name);
+        Add(_roleNames, role.Name);
 
         foreach (var dependent in role.DependentRoles) {
-            Add(dependent);
+            Add(_roleNames, dependent);
         }
     }
 
-    private void Add(string name) {
-        if (!_roleNames.Contains(name, StringComparer.Ordinal)) {
-            _roleNames.Add(name);
+    private static void Add(List<string> names, string name) {
+        if (!names.Contains(name, StringComparer.Ordinal)) {
+            names.Add(name);
         }
     }
 }

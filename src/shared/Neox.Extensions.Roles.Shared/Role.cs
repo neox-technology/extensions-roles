@@ -24,6 +24,8 @@ public abstract class Role<TRoleParent> : IRole
             var builder = new RoleBuilder();
 
             role?.Invoke(builder);
+            IncludedRoles = builder.BuildIncluded();
+            ImplicitRoles = AcceptedImplicitly();
             DependentRoles = WithImplicitDependents(builder.Build());
         }
         finally {
@@ -33,6 +35,12 @@ public abstract class Role<TRoleParent> : IRole
 
     /// <inheritdoc />
     public IReadOnlyList<string> DependentRoles { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> ImplicitRoles { get; }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> IncludedRoles { get; }
 
     /// <inheritdoc />
     public string Name { get; }
@@ -74,8 +82,26 @@ public abstract class Role<TRoleParent> : IRole
         return null;
     }
 
-    private IReadOnlyList<string> WithImplicitDependents(IReadOnlyList<string> dependents) {
-        var result = dependents.ToList();
+    private IReadOnlyList<string> AcceptedImplicitly() {
+        var result = new List<string>();
+
+        foreach (var registry in ParentRegistries()) {
+            AddOthers(result, registry.AcceptedRoleNames);
+        }
+
+        return result;
+    }
+
+    private void AddOthers(List<string> result, IEnumerable<string> roleNames) {
+        foreach (var roleName in roleNames) {
+            if (!string.Equals(roleName, Name, StringComparison.Ordinal)
+                && !result.Contains(roleName, StringComparer.Ordinal)) {
+                result.Add(roleName);
+            }
+        }
+    }
+
+    private IEnumerable<ImplicitRoleRegistry> ParentRegistries() {
         var type = typeof(TRoleParent);
 
         while (type is not null && type != typeof(object)) {
@@ -85,15 +111,18 @@ public abstract class Role<TRoleParent> : IRole
 
                 parent.AcceptImplicitly(registry);
 
-                foreach (var roleName in registry.RoleNames) {
-                    if (!string.Equals(roleName, Name, StringComparison.Ordinal)
-                        && !result.Contains(roleName, StringComparer.Ordinal)) {
-                        result.Add(roleName);
-                    }
-                }
+                yield return registry;
             }
 
             type = NextParent(type);
+        }
+    }
+
+    private IReadOnlyList<string> WithImplicitDependents(IReadOnlyList<string> dependents) {
+        var result = dependents.ToList();
+
+        foreach (var registry in ParentRegistries()) {
+            AddOthers(result, registry.RoleNames);
         }
 
         return result;

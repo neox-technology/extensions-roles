@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Neox.Extensions.Roles.Aspire.Hosting.Keycloak.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\shared\Neox.Extensions.Roles.Shared\Neox.Extensions.Roles.Shared.csproj" />
     <ProjectReference Include="..\..\provisioning\Neox.Extensions.Roles.Aspire.Provisioning.Keycloak\Neox.Extensions.Roles.Aspire.Provisioning.Keycloak.csproj" />
   </ItemGroup>
